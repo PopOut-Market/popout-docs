@@ -6,6 +6,17 @@ description: Nine stages, three lanes, the cross-model audit, and the two-file s
 
 # Development Workflow
 
+:::warning[Out of date]
+
+This page describes the staged workflow as it stood on 2026-09-07. It was
+replaced on 2026-09-18. The app repo now says the process is **not** a mandatory
+sequence of approval stages, and that small low-risk changes need appropriate
+checks, **not** a mandatory second-model audit. A second-model review is still
+required for larger or riskier work such as migrations and deploys. Read the rest
+of this page as history.
+
+:::
+
 This is a solo project. **There is no human peer reviewer.** The whole workflow
 exists to fill that gap.
 

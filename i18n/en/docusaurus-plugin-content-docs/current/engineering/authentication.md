@@ -10,8 +10,9 @@ description: Phone plus SMS one-time code, session storage, and where the securi
 email, no password, and no social login.
 
 Sign-up and sign-in are the same flow: the user enters a phone number, receives a
-code, and enters it. Supabase creates the user on first successful verification —
-there is no separate registration step.
+code, and enters it. Supabase creates the auth user on first successful
+verification. A new member then finishes one short step, `complete-signup`
+(nickname and language), which creates their profile.
 
 ## The sign-in flow
 
@@ -45,9 +46,11 @@ sequenceDiagram
     A->>A: persist to expo-secure-store
 ```
 
-Note the order inside the red block: **the buckets are charged before the body is
-parsed and before the format check runs.** A probe loop sending malformed requests
-still spends its own budget rather than getting free rejections.
+Note the order inside the red block: **the per-IP bucket is charged before the
+body is read, and the per-phone bucket after parsing but before the format
+check.** A request with no parseable phone gets its IP charge released, but a loop
+probing phone formats still spends its own budget rather than getting free
+rejections.
 
 Note also who generates the code. Supabase Auth does — `send-otp` never sees it,
 and `send-sms-hook` only couriers it. There is exactly one code lifecycle a user
@@ -104,9 +107,9 @@ bucket shared across all callers. A single attacker can drain it and lock out
 every user. The edge function adds **per-IP** and **per-phone** buckets so abuse is
 confined to the attacker's own budget.
 
-Both buckets are hashed, and both are evaluated **before** the request body is
-parsed and before the format check runs — so probe loops still spend budget rather
-than getting free rejections.
+Both buckets are hashed. The IP bucket is evaluated **before** the request body is
+read and the phone bucket **before** the format check — so format-probe loops
+still spend budget rather than getting free rejections.
 
 The per-phone budget is sized to cover legitimate retry patterns (signup plus
 occasional re-login) while making bulk abuse against one number expensive. The

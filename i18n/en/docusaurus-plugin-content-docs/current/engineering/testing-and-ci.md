@@ -87,7 +87,7 @@ Jest is configured as several named projects, run selectively:
 | --- | --- |
 | `unit` | `src/**/*.test.ts` in a Node environment |
 | `rn` | `src/**/*.test.tsx` and `app/**/*.test.tsx` under `jest-expo` |
-| `edge` | Deno edge-function tests |
+| `edge` | Edge-function tests (`supabase/functions/**/*.test.ts`) in a Node environment |
 | `integration` | Opt-in tests that talk to a real Supabase project |
 
 ```bash
@@ -112,13 +112,13 @@ flowchart LR
         l4["lint-staged<br/>ESLint + Prettier"]
     end
 
-    subgraph ci["ci.yml — in parallel"]
+    subgraph ci["CI"]
         direction TB
-        c1["quality<br/>types → lint → cycles → Jest + coverage"]
-        c2["bundle-size<br/>fails over budget"]
+        c1["quality<br/>types → lint → cycles → workflow tests"]
+        c2["full-ci.yml — daily<br/>Jest + coverage · bundle-size · Snyk"]
     end
 
-    sec["security.yml"]
+    sec["security.yml<br/>gitleaks"]
     smoke["Manual smoke<br/>every release"]
     ship["Ship"]
 
@@ -141,28 +141,35 @@ Because there is no automated E2E layer, **manual smoke is the last integration
 check before shipping.**
 
 
-Three workflows. Everything that can block a merge runs on pull requests;
-everything slow or stateful runs on a schedule.
+Pull requests run the fast checks. Jest with coverage, the bundle-size check and
+the Snyk scans run once a day in Full CI.
 
-| Workflow | Trigger | Blocking? |
+| Workflow | Trigger | What runs |
 | --- | --- | --- |
-| `ci.yml` | Every PR and push to `main` | Yes |
-| `security.yml` | Every PR and push to `main`, plus weekly | Yes |
-| `deps.yml` | Weekly, manual | No — report only |
+| `ci.yml` | Every PR; pushes to `main` and `develop`; called by `full-ci.yml` | `quality` and, on PRs, `format`. `tests`, `coverage` and `bundle-size` run only when called with `full: true` |
+| `full-ci.yml` | Daily (`17 16 * * *` UTC), manual | `ci.yml` with `full: true`, and `security.yml` |
+| `security.yml` | PRs to `main`, pushes to `main`, called by Full CI | `secrets` (gitleaks) every time; Snyk `dependencies` and `sast` only on schedule or manual runs, i.e. in Full CI |
+| `deps.yml` | Weekly, manual | Expo SDK drift report — never blocks |
+| `performance.yml` | Manual | Reassure render performance |
+| `search-operations.yml` | Every 5 minutes and daily, manual | Production search health |
 
 ### `ci.yml`
 
-Jobs run in parallel:
+**`quality`** — typecheck → component consistency ratchet → lint bans →
+ESLint/SonarJS → `madge --circular` → workflow tooling tests (`npm run
+test:workflow`). It does **not** run Jest.
 
-**`quality`** — typecheck → lint bans → ESLint/SonarJS → `madge --circular` →
-Jest with the coverage gate. Coverage thresholds live in `package.json`, so
-`npm run test:coverage` locally enforces exactly what CI enforces.
+**`format`** (PRs only) — Prettier check on the changed files.
 
-**`bundle-size`** — exports the production JS bundle for both platforms and fails
-if either exceeds the budget in `.bundle-budget.json`. The bundle is what every
-user downloads on first launch and re-downloads on every OTA update, and it is
-parsed on the JS thread before the first screen paints. Raising the budget is a
-deliberate act with its own command, not a silent drift.
+**`tests`** (Full CI only) — Jest with coverage, split into 4 shards.
+**`coverage`** combines the shards and enforces the thresholds, which live in
+`package.json`, so `npm run test:coverage` locally enforces the same floors.
+
+**`bundle-size`** (Full CI only) — exports the production JS bundle for both
+platforms and fails if either exceeds the budget in `.bundle-budget.json`. The
+bundle is what every user downloads on first launch and re-downloads on every OTA
+update, and it is parsed on the JS thread before the first screen paints. Raising
+the budget is a deliberate act with its own command, not a silent drift.
 
 ### Coverage floors
 
@@ -189,38 +196,23 @@ coverage job ever hits its timeout, check this first.
 
 ## The pre-commit gate
 
-This is a single-developer project that commits directly to `main`, so the
-pre-commit hooks are the safety net a PR review and CI would normally provide:
+This is a single-developer project. Day-to-day work is committed on `develop`
+(`main` holds what has shipped to the stores), and the pre-commit hooks are the
+first safety net:
 
 - Typecheck
 - Lint bans
 - Dependency-cycle check (`madge --circular`)
 - `lint-staged` — ESLint `--fix` and Prettier on staged files
 
-Skipping them with `--no-verify` removes the only safety net this workflow has.
+Skipping them with `--no-verify` removes the only check that runs before a commit.
 
 ## Scenario maps
 
-Each feature's implementation document carries a map of scenario → test. A
-dedicated check validates every row of that map against what Jest actually runs,
-using the ancestry Jest reports as the oracle:
+:::note[Removed]
 
-```bash
-npm run check:scenario-map -- <feature>
-```
+The scenario-map check (`npm run check:scenario-map`, `scripts/check-scenario-map.py`)
+was removed on 2026-09-18, together with the staged workflow it belonged to (see
+[Development Workflow](./workflow.md)). It no longer exists in the app repo.
 
-**Why the oracle is Jest and not a grep.** Three earlier versions of this check
-each passed a row that was wrong — matching a describe string anywhere in a file
-(which passes on a component name), matching it as a real `describe()` call (which
-passes when the describe is real but is not that test's parent), and skipping any
-row containing a template placeholder (which passed a row whose file, describe, and
-test were all invented). One version silently *dropped* a malformed row, which is
-precisely the defect the map exists to catch. Only the ancestry Jest reports can
-tell a real-but-wrong parent from the right one.
-
-The current check also counts declared rows against parsed rows, resolves
-`it.each` templates against their real expansions, and refuses any row bound to a
-skipped, todo, or failing test.
-
-It is a full Jest run, so it is not wired into pre-commit. Invoke it when a map
-row is added or renamed, or when a test moves between `describe` blocks.
+:::

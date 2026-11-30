@@ -80,6 +80,14 @@ anonymous key:
 Per-profile values are set in EAS environments. **Never** hardcode a
 per-environment value in `eas.json` or in `.env`.
 
+:::note
+
+The table lists the original three profiles. `eas.json` on `main` now also
+defines `staging`, `staging-development`, `staging-testflight`, `testflight`,
+`housing-testflight`, `housing-apk`, `production-apk` and `e2e`.
+
+:::
+
 ## Secrets and configuration
 
 Three separate homes, and mixing them up is the failure mode.
@@ -118,8 +126,10 @@ never in `.env` or `eas.json`:
 - The **Sentry auth token**, used to upload source maps after a build. Without it
   the build still succeeds, but stack traces arrive minified and are effectively
   useless.
-- The **Google Maps Android key**, read at build time and baked into the native
-  build.
+
+There is no Google Maps key any more: maps use `@rnmapbox/maps`, and
+`app.config.ts` refuses to build without a public `EXPO_PUBLIC_MAPBOX_ACCESS_TOKEN`
+(a `pk.` token, so not a secret).
 
 A copy of a build-time secret in a local `.env` is pure drift, and has caused real
 confusion before.

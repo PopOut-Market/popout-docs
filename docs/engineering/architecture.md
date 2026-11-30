@@ -359,12 +359,11 @@ flowchart TB
 | 서버 상태 | TanStack Query 5 | `useInfiniteQuery` + `getNextPageParam`이 가상 리스트 기반 페이지네이션 피드로 가는 최단 경로 |
 | 클라이언트 상태 | Zustand 5 | 진짜 전역 상태에만 사용. Context는 트리 전체를 리렌더하고, Redux는 이 규모에 과함 |
 | 리스트 | FlashList 2 | 모든 리스트에 필수. V2에서 `estimatedItemSize`가 없어졌으므로 전달하지 말 것 |
-| 이미지 | `expo-image` 3 | 메모리·디스크 캐싱, blurhash 플레이스홀더, 화면 밖 요청 취소를 내장. 기본 `<Image>`는 이 중 아무것도 없고 피드에서 끊김 |
-| 폼 | React Hook Form 7 + Zod 3 | 비제어 입력이 리렌더를 바뀐 필드로만 한정 — 제어 입력이 키 입력마다 폼 전체를 리렌더하는 RN에서는 결정적. Zod 스키마는 TS 타입이자 런타임 검증기 |
+| 이미지 | `expo-image` (~55) | 메모리·디스크 캐싱, blurhash 플레이스홀더, 화면 밖 요청 취소를 내장. 기본 `<Image>`는 이 중 아무것도 없고 피드에서 끊김 |
 | 날짜 | date-fns 4 | 함수 단위 트리셰이킹, 불변 API로 플러그인 방식의 변형 함정을 피함 |
 | 키보드 | `react-native-keyboard-controller` | Android에서 깨지고 iOS에서 느린 RN의 `KeyboardAvoidingView`를 대체 |
 | 네이티브 UI | `@expo/ui` (SwiftUI + Jetpack Compose) | 실제 SwiftUI와 Compose 컴포넌트를 하나의 TS API로 노출하는 유일한 라이브러리 |
-| 지도 | `react-native-maps` | Android는 Google Maps, iOS는 기본 Apple Maps |
+| 지도 | `@rnmapbox/maps` | 두 플랫폼 모두 Mapbox, 공개 `pk.` 액세스 토큰 사용 |
 | i18n | i18next + react-i18next | 복수형, 숫자·날짜 포맷, 폴백 체인을 제공. 로케일 파일은 손으로 쓴 TypeScript라 타입 있는 키와 빌드 타임 완전성 검사가 가능 |
 
 ### 백엔드와 서비스
@@ -377,10 +376,10 @@ flowchart TB
 | 검색 | Meilisearch | 50ms 미만의 오타 허용 검색. 대안들은 레코드당 과금이거나 지오 필터가 부족 |
 | AI | Vertex AI (Gemini) | 게시글 분석·사진 묶기에는 비전, 번역·분류에는 텍스트 |
 | 인증 | Supabase Auth (휴대폰 + SMS OTP) | [인증](./authentication.md) 참고 |
-| 푸시 | Expo Push | 두 플랫폼을 하나의 API로, 이미 Expo 툴체인 안에 있음 |
+| 푸시 | APNs, FCM, Expo Push | `supabase/functions/_shared/push/send.ts`가 기기 토큰 종류에 따라 APNs, FCM, Expo Push로 보냄 |
 | 관측 | Sentry (`@sentry/react-native` 7) | 네이티브 크래시 심볼화(iOS dSYM, Android ProGuard)와 JS 오류 수집을 하나의 SDK로 |
 | 분석 | PostHog | 퍼널·제품 분석. 키가 없으면 깔끔하게 비활성화됨 |
-| CI/CD | EAS Workflows | Fastlane과 인증서를 직접 관리하지 않고 App Store·Play Store에 서명·제출할 수 있는 유일한 CI |
+| CI/CD | GitHub Actions + EAS Build | 검사는 GitHub Actions에서 돌고([테스트와 CI](./testing-and-ci.md) 참고), 스토어 빌드는 `scripts/release-eas.sh`로 EAS Build를 거침 |
 
 ## 전반에 걸친 결정들
 

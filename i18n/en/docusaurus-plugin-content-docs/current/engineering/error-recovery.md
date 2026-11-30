@@ -104,7 +104,8 @@ together.
 - Colours come from `useThemeColors()`. **No hardcoded hex.**
 - The retry button carries `role="button"` and an accessibility label matching its
   text.
-- The title uses `maxFontSizeMultiplier={1.4}`, per
+- The title uses `maxFontSizeMultiplier={1.5}` and the optional description
+  `{1.4}`, per
   [Accessibility](./accessibility.md#5-font-scaling).
 - RetryScreen never overlaps a banner or popup — **it is** the offline state for
   that screen.

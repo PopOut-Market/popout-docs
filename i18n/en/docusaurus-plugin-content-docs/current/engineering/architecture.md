@@ -366,12 +366,11 @@ locked. Changing one is a decision, not a preference.
 | Server state | TanStack Query 5 | `useInfiniteQuery` + `getNextPageParam` is the shortest path to paginated feeds backed by a virtualised list |
 | Client state | Zustand 5 | Only for genuinely global client state. Context re-renders the whole tree; Redux is overkill at this surface area |
 | Lists | FlashList 2 | Mandatory for every list. V2 removed `estimatedItemSize` — do not pass it |
-| Images | `expo-image` 3 | Memory and disk caching, blurhash placeholders, and off-screen request cancellation. Stock `<Image>` has none of these and stutters on feeds |
-| Forms | React Hook Form 7 + Zod 3 | Uncontrolled inputs keep re-renders scoped to the changed field — critical on RN, where a controlled input re-renders the whole form per keystroke. Zod schemas double as TS types and runtime validators |
+| Images | `expo-image` (~55) | Memory and disk caching, blurhash placeholders, and off-screen request cancellation. Stock `<Image>` has none of these and stutters on feeds |
 | Dates | date-fns 4 | Tree-shakable per-function imports; immutable API avoids the mutation footguns in plugin-based alternatives |
 | Keyboard | `react-native-keyboard-controller` | Replaces RN's `KeyboardAvoidingView`, which is broken on Android and laggy on iOS |
 | Native UI | `@expo/ui` (SwiftUI + Jetpack Compose) | The only library exposing real SwiftUI and Compose components behind one TS API |
-| Maps | `react-native-maps` | Google Maps on Android, Apple Maps on iOS by default |
+| Maps | `@rnmapbox/maps` | Mapbox on both platforms, with a public `pk.` access token |
 | i18n | i18next + react-i18next | Plurals, number and date formatting, and fallback chains, with hand-written TypeScript locale files powering typed keys and build-time completeness checks |
 
 ### Backend and services
@@ -384,10 +383,10 @@ locked. Changing one is a decision, not a preference.
 | Search | Meilisearch | Sub-50ms typo-tolerant search. Alternatives price per record or lack geo-filter parity |
 | AI | Vertex AI (Gemini) | Vision for listing analysis and photo grouping; text for translation and classification |
 | Auth | Supabase Auth (phone + SMS OTP) | See [Authentication](./authentication.md) |
-| Push | Expo Push | One API for both platforms, already in the Expo toolchain |
+| Push | APNs, FCM and Expo Push | `supabase/functions/_shared/push/send.ts` routes each device token to APNs, FCM or Expo Push by its kind |
 | Observability | Sentry (`@sentry/react-native` 7) | Native crash symbolication (iOS dSYM, Android ProGuard) plus JS error capture in one SDK |
 | Analytics | PostHog | Funnel and product analytics; disabled cleanly when its key is absent |
-| CI/CD | EAS Workflows | The only CI that signs and submits to the App Store and Play Store without managing Fastlane and certificates by hand |
+| CI/CD | GitHub Actions + EAS Build | Checks run in GitHub Actions (see [Testing & CI](./testing-and-ci.md)); store builds go through EAS Build via `scripts/release-eas.sh` |
 
 ## Cross-cutting decisions
 
