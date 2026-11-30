@@ -1,7 +1,7 @@
 ---
 sidebar_position: 2
 title: Marketplace
-description: The browse, chat, meet, and sold loop — plus search, garage sales, and listing management.
+description: The browse, chat, meet, and sold loop — plus search and listing management.
 ---
 
 # Marketplace
@@ -30,6 +30,13 @@ Two more controls share that row but are **not** filters, and never take a lit
 state — both open a separate page and leave the feed underneath untouched.
 **Garage sales** sits second, and **Category** closes the row.
 
+:::note
+
+The Garage sales entry was removed from this row on 2026-09-22, and the feature
+has since been retired (see [Garage sales](#garage-sales)).
+
+:::
+
 The filter row collapses out of the way once you scroll past a small threshold and
 re-expands near the top, so long scrolls use the full screen. If the grid is
 replaced by an empty state or an error there is nothing left to scroll, so the row
@@ -57,18 +64,12 @@ anywhere.
 
 ## Garage sales
 
-Close to nine in ten live listings belong to someone who has three or more items
-up at once — and in an ordinary feed those items sit scattered as unrelated cards.
-A shopper who would happily take three of them has no way to notice, and no way to
-ask for all three in one message.
+:::note[Retired]
 
-Garage sales gathers nearby sellers who have several items live and shows each
-person's pile together, so a shopper can see the whole lot before saying a word.
-The goal is **one trip instead of three**: the shopper carries more home, the
-seller clears more in a single meeting.
+Garage sales is retired. Its entry point was removed on 2026-09-22, its screens
+have since been removed, and the old route now redirects to the home feed.
 
-Sellers do nothing to appear here. There is no box to tick and no form to fill —
-the app groups what is already listed.
+:::
 
 ## Selling
 
@@ -76,7 +77,7 @@ The sell flow runs in two modes that converge on the same listing shape.
 
 ### Single post
 
-1. Pick 1–3 photos from the gallery.
+1. Pick up to 10 photos from the gallery (the AI assistant analyses at most three).
 2. Choose whether to let the AI assistant pre-fill the text fields, then continue.
 3. If the assistant is on, an "Analysing your photos" overlay covers the form for
    roughly five to ten seconds while it reasons about the images.

@@ -50,8 +50,8 @@ silently.
 
 | Tab | What it holds |
 | --- | --- |
-| **Home** | The shopping feed for the selected suburb — a two-column grid of listing cards, ranked by score |
-| **Community** | A single-column reading feed of neighbourhood posts, newest first |
+| **Discover** | The shopping feed for the selected suburb — a two-column grid of listing cards, ranked by score |
+| **Map** / **Community** | **Map** in production builds, where the Discover and community-map flags are on. Without them this tab is **Community**: a single-column reading feed of neighbourhood posts, newest first |
 | **Create** (centre) | The button that opens either the sell flow or the community composer |
 | **Chat** | Two sub-tabs, Buy and Sell, each a list of conversations |
 | **Me** | Profile, listings, saved items, rewards, vouchers, and settings |

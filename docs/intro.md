@@ -23,9 +23,9 @@ PopOut Market은 iOS와 Android용 **하이퍼로컬 C2C 중고 거래 마켓**�
 - **[개요](./product/overview.md)** — PopOut이 무엇이고, 누구를 위한 것이며, 앱이
   어떤 구조인지.
 - **[마켓플레이스](./product/marketplace.md)** — 둘러보기 → 채팅 → 만남 → 판매 완료로
-  이어지는 흐름, 그리고 검색·창고 세일·게시글 관리.
-- **[커뮤니티와 리워드](./product/community-and-rewards.md)** — 동네 피드, 프로필
-  레벨, 코인, 그리고 기프트카드 상품권.
+  이어지는 흐름, 그리고 검색·게시글 관리.
+- **[커뮤니티와 리워드](./product/community-and-rewards.md)** — 동네 피드, 거래
+  후기, 코인, 그리고 기프트카드 상품권.
 
 ## 엔지니어링
 
