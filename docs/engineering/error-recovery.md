@@ -97,7 +97,7 @@ export interface RetryScreenProps {
 - 세로 가운데 정렬, 전체 화면. 아이콘 → 제목 → 버튼 세 요소가 쌓입니다.
 - 색은 `useThemeColors()`에서 가져옵니다. **하드코딩된 hex 없음.**
 - 재시도 버튼은 `role="button"`과 버튼 문구에 맞는 접근성 라벨을 갖습니다.
-- 제목에는 `maxFontSizeMultiplier={1.4}`를 겁니다
+- 제목에는 `maxFontSizeMultiplier={1.5}`, 선택적인 설명 문구에는 `{1.4}`를 겁니다
   ([접근성](./accessibility.md#5-폰트-확대) 참고).
 - RetryScreen은 배너나 팝업과 겹치지 않습니다. **그 화면의 오프라인 상태 표현 자체**입니다.
 

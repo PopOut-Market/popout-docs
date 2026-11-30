@@ -30,8 +30,9 @@ migrations. That file is the source of truth when checking the schema.
 
 ## Domain map
 
-Around seventy tables fall into seven domains. **`profiles` sits at the centre and
-almost everything else hangs off it.**
+The tables fall into seven domains. **`profiles` sits at the centre and almost
+everything else hangs off it.** (The housing tables, `housing_*`, came later and
+are not covered on this page.)
 
 ```mermaid
 %%{init: {"layout": "elk"}}%%
@@ -42,7 +43,7 @@ flowchart TB
     sell["Listings<br/>posts · post_i18n · post_photos<br/>post_interests · post_reservations<br/>transactions · trade_reviews"]
     chat["Chat<br/>conversations · messages"]
     comm["Community<br/>community_posts · _replies<br/>_likes · _polls"]
-    rew["Rewards<br/>reward_coin_ledger · reward_vouchers<br/>member_level_state"]
+    rew["Rewards<br/>reward_coin_ledger · reward_vouchers<br/>reward_listing_claims"]
 
     ops["Operations<br/>notifications · *_reports<br/>*_restrictions · *_appeals"]
     queue["Queues<br/>post_translation_queue<br/>meili_sync_queue"]
@@ -106,12 +107,13 @@ erDiagram
 
 A few things to read off it:
 
-- **`posts` → `post_i18n` is one-to-many with a minimum of one.** All eight locales
-  are filled at publish time, so a listing with no translations is not a valid
-  state.
+- **`posts` → `post_i18n` is one-to-many.** Publishing enqueues the listing on
+  `post_translation_queue`; `translate-post` fills the other locales afterwards.
 - **`conversations` hangs off `posts`.** The product rule that a room is anchored to
   seller + buyer + listing is in the schema itself.
-- **`transactions` is zero-or-one per listing** — absent until it sells.
+- **`transactions` is an append-only ledger of sales** — one row per mark-as-sold
+  call, none until a listing sells. Only `conversation_id` is unique; nothing limits
+  a listing to one row.
 - **Reviews attach to `transactions`, not to `posts`**, so they survive the listing
   being deleted.
 
@@ -159,7 +161,7 @@ A few things to read off it:
 | `community_posts`, `community_post_i18n` | Posts and their translations |
 | `community_post_replies`, `community_reply_i18n` | Replies and their translations |
 | `community_post_likes`, `community_reply_likes` | Likes |
-| `community_polls*` (`_options`, `_option_i18n`, `_votes`, `_vote_attempts`) | Polls |
+| `community_poll_*` (`_options`, `_option_i18n`, `_votes`, `_vote_attempts`) | Polls |
 | `community_post_photo_labels` family | Photo labels and their translations |
 | `community_post_view_counts` | View counts |
 | `community_post_restrictions`, `community_restriction_appeals` | Restrictions and appeals |
@@ -174,7 +176,6 @@ A few things to read off it:
 | `reward_invite_codes`, `reward_invitations` | Invite codes and completed invitations |
 | `reward_phone_ledger` | Tracks the once-per-phone-number eligibility |
 | `reward_voucher_products`, `reward_vouchers`, `reward_redemptions` | Catalogue, held vouchers, redemptions |
-| `member_level_points`, `member_level_state` | Level points and current level |
 
 ### Reference data and operations
 
@@ -208,26 +209,29 @@ function every minute to drain each one. The reasoning is in
 | `post_translation_queue` | `translate-post` |
 | `community_translation_queue` | `translate-community` |
 | `meili_sync_queue` | `meili-sync` |
+| `community_meili_sync_queue` | `community-meili-sync` |
 | `category_classify_state` | `classify-post-category` |
 
 ## Location handling
 
-PostGIS. Coordinates are `geography(Point)`; suburb boundaries are
-`geography(Polygon)`.
+PostGIS. Suburbs store `boundary geometry(MultiPolygon, 4326)` and
+`center geometry(Point, 4326)`; a listing's meetup spot is
+`posts.meetup_location geography(Point, 4326)`.
 
 **Resolving a suburb** means asking which boundary contains the user's point.
 
 ```sql
 select id, name
 from suburbs
-where st_contains(boundary_geom, st_setsrid(st_makepoint(:lon, :lat), 4326));
+where st_contains(boundary, st_setsrid(st_makepoint(:lon, :lat), 4326));
 ```
 
 **Without spatial indexes this gets slow.** Both boundaries and listing locations
 need GIST indexes; otherwise a radius filter scans the whole table.
 
 ```sql
-create index idx_posts_location on posts using gist (location);
+create index ... on public.suburbs using gist (boundary);
+create index ... on public.posts using gist (meetup_location);
 ```
 
 ## Rules
@@ -238,8 +242,9 @@ because changes that span several tables have to commit as one transaction.
 Publishing a listing, for instance, must insert the row *and* enqueue the
 translation and indexing work together, with no partial state in between.
 
-**Deletes are soft.** Reviews and trade history have to survive, so rows are not
-removed — `deleted_at` is set instead.
+**Deletes differ by table.** An account is soft-deleted (`profiles.deleted_at`).
+A listing is marked `status = 'deleted'` rather than removed. Community posts are
+hard-deleted.
 
 **Migrations are forward-only.** There are no down migrations, and an applied one
 is never edited. See

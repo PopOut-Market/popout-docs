@@ -1,7 +1,7 @@
 ---
 sidebar_position: 3
 title: Community & Rewards
-description: The neighbourhood feed, profile levels, coins, and gift-card vouchers.
+description: The neighbourhood feed, trade reviews, coins, and gift-card vouchers.
 ---
 
 # Community & Rewards
@@ -13,9 +13,10 @@ rewards they build up by taking part.
 ## Community
 
 Community is a home for neighbourhood life inside the app: a place, separate from
-buying and selling, to see what is happening nearby. It occupies the bottom-bar
+buying and selling, to see what is happening nearby. It took the bottom-bar
 spot that used to hold Saved (which now lives inside the **Me** tab, under "My
-listings").
+listings"). In production builds, where the Discover and community-map flags are
+on, that second tab now shows **Map** instead of Community.
 
 The screen has a header shaped like the shopping feed's — the neighbourhood name
 as a tappable title that opens the same suburb picker, and the notification bell
@@ -37,10 +38,10 @@ Beyond All, there are five neighbourhood topics.
 
 | Topic | What belongs there |
 | --- | --- |
-| **Questions & reports** | Questions looking for an answer, and reports of local incidents |
-| **Tips & deals** | Anything genuinely useful to someone else — shop discounts, good restaurants, transport deals, small-business promotions |
-| **Neighbourhood life** | Personal stories, and posts looking for friends or a group |
-| **Wanted** | Every flavour of "looking to buy" |
+| **Ask & News** | Questions looking for an answer, and reports of local incidents |
+| **Local deals** | Anything genuinely useful to someone else — shop discounts, good restaurants, transport deals, small-business promotions |
+| **Local life** | Personal stories, and posts looking for friends or a group |
+| **Looking to buy** | Every flavour of "looking to buy" |
 | **Other** | Anything that fits none of the above |
 
 The boundaries are not always obvious. "Anyone know what that bang was last
@@ -101,71 +102,6 @@ The review is offered in the moment the sale is recorded, and it is entirely
 optional. A happy review is one tap. Marking an item sold always works whether or
 not a review follows.
 
-## Profile levels
-
-Every member has one level, shown publicly next to their name wherever it appears.
-It is not per suburb, not per category, and not split between buying and selling.
-
-The ladder runs through ten named steps:
-
-1. Newcomer
-2. Neighbour
-3. Regular
-4. Local
-5. Veteran
-6. Trusted
-7. Star
-8. Champion
-9. Icon
-10. Legend
-
-### How points are earned
-
-| What the member does | Points |
-| --- | --- |
-| Someone likes something they wrote (a post or a reply) | 1 per like |
-| A trade partner marks them as satisfied for the first time | 10 |
-
-**Nothing a member does alone earns anything.** Writing a post earns nothing.
-Writing a reply earns nothing. Every point requires another person to act — to
-like what you wrote, or to finish a trade with you and say they were happy. That
-is the whole anti-farming design, and it is why there is no way to type your way
-up the ladder.
-
-Three consequences worth stating plainly:
-
-- **Writing earns through what it attracts, never through the act.** Posting
-  rubbish to climb earns exactly nothing, because nobody likes rubbish.
-- **Each person's like on a given piece of writing pays once, for good.** Like,
-  unlike, and like again is still one point. Ten different people liking one post
-  is ten points; one person liking it ten times is one.
-- **Only a *first* satisfied review from each distinct partner pays.** Trading
-  with the same person again earns nothing further. A "not satisfied" review earns
-  nothing and never subtracts anything. There is no cap on distinct partners.
-
-Nothing else earns points. Buying, selling, listing, inviting, verifying a suburb,
-voting in a poll, and reading all earn zero — coins already reward the trading
-side.
-
-A daily ceiling on points from likes exists as an anti-collusion guard. It is
-invisible: no screen shows it, nobody is warned about it, and it is set far above
-what a genuine member will ever reach. Satisfied trade reviews sit outside it,
-because a member cannot manufacture them.
-
-### Points vs. coins from the same review
-
-These are deliberately different things, and the difference matters:
-
-| | Level points | Coins |
-| --- | --- | --- |
-| Paid to | The person the review is **about** | The person who **writes** the review |
-| Which verdicts pay | Satisfied only | Any verdict |
-| Cap | None | Stops after three distinct partners |
-
-Two separate rewards for two separate people out of the same event: the reviewer
-is paid for taking part, the reviewed earns standing for having traded well.
-Neither changes the other, and a member can hold both.
-
 ## Coins
 
 Coins reward members for bringing the marketplace to life. The point is to make
@@ -181,15 +117,14 @@ that the app actually delivers, and tell other people about it.
 | A listing reviewed and approved | 10 | 6 approved listings (60) |
 | A friend joins with your invite code | 15 | 10 friends (150) |
 | Reviewing a trade partner for the first time | 15 | 3 distinct partners (45) |
-| Reaching a new profile level | 5–30 | 150 over a full climb |
 
 A member who joins using a friend's code gets both the welcome bonus and the
 invited-friend credit — 20 coins to start. The ten-friend limit stops only the
 *inviter's* earning: a friend who joins after that still gets their own 15 coins,
 so inviting more friends is always worth it for them.
 
-Level coins sit **outside** every cap on this list. The six-listing, ten-friend,
-and three-partner caps each count only their own kind of coin.
+The six-listing, ten-friend, and three-partner caps each count only their own
+kind of coin.
 
 ### Review, then credit
 

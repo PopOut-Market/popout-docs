@@ -42,8 +42,10 @@ commit-message flag.
 
 ### Branching
 
-Single-developer project — commit directly to `main`. Use a feature branch only
-for large or risky experiments that may be abandoned.
+Single-developer project. `main` holds only code that has shipped to the
+stores and is never committed to directly. Fixes and small changes go straight
+on `develop`; a feature that takes more than a day gets a `feature/<name>` branch
+off `develop`, merged back by pull request.
 
 ### Body and footer
 

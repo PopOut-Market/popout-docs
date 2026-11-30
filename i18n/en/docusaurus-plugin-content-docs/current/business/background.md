@@ -43,8 +43,8 @@ Each problem maps to a concrete product decision.
 
 | Problem | How the product answers it | Detail |
 | --- | --- | --- |
-| Fraud | In-person trades only; payment and escrow links blocked | [Marketplace](../product/marketplace.md#trust-and-safety) |
-| No trust signals | A public count of satisfied trade partners, plus profile levels | [Community & Rewards](../product/community-and-rewards.md#reviews-after-a-trade) |
+| Fraud | In-person trades only | [Marketplace](../product/marketplace.md#trust-and-safety) |
+| No trust signals | A public count of satisfied trade partners | [Community & Rewards](../product/community-and-rewards.md#reviews-after-a-trade) |
 | Conversation fatigue | Chat rooms scoped per listing and per pair; system rows written by the app | [Marketplace](../product/marketplace.md#chat) |
 | Discovery | A neighbourhood feed scored by proximity and freshness; city-wide search | [Marketplace](../product/marketplace.md#browsing) |
 | Language fragmentation | Translated into 8 languages at publish time; search crosses languages | [Architecture](../engineering/architecture.md#why-cross-language-search-works) |

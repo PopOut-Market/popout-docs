@@ -77,6 +77,14 @@ EAS 빌드 프로필은 공개 Supabase URL과 익명 키를 통해 백엔드를
 프로필별 값은 EAS 환경에 설정합니다. `eas.json`이나 `.env`에 환경별 값을 하드코딩하지
 **마세요**.
 
+:::note
+
+위 표는 처음의 세 프로필만 보여 줍니다. 지금 `main`의 `eas.json`에는 `staging`,
+`staging-development`, `staging-testflight`, `testflight`, `housing-testflight`,
+`housing-apk`, `production-apk`, `e2e`도 있습니다.
+
+:::
+
 ## 시크릿과 설정
 
 사는 곳이 셋으로 나뉘며, 이것을 헷갈리는 것이 곧 사고로 이어집니다.
@@ -112,7 +120,9 @@ RLS입니다), 공개 지원 이메일 주소, PostHog 공개 키가 여기에 �
 
 - **Sentry 인증 토큰** — 빌드 후 소스맵을 업로드하는 데 씁니다. 이것이 없어도 빌드는
   성공하지만 스택 트레이스가 압축된 상태로 도착해 사실상 쓸모없어집니다.
-- **Google Maps Android 키** — 빌드 시점에 읽혀 네이티브 빌드에 구워집니다.
+
+Google Maps 키는 이제 없습니다. 지도는 `@rnmapbox/maps`를 쓰고, `app.config.ts`는 공개
+`EXPO_PUBLIC_MAPBOX_ACCESS_TOKEN`(`pk.` 토큰이라 시크릿이 아님) 없이는 빌드를 거부합니다.
 
 빌드 타임 시크릿을 로컬 `.env`에 복사해 두는 것은 순수한 불일치이며, 실제로 혼란을
 일으킨 적이 있습니다.

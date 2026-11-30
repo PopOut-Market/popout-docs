@@ -23,9 +23,9 @@ what a feature does before you go looking at how it does it.
 - **[Overview](./product/overview.md)** — what PopOut is, who it is for, and the
   shape of the app.
 - **[Marketplace](./product/marketplace.md)** — the browse → chat → meet → sold
-  loop, plus search, garage sales, and listing management.
+  loop, plus search and listing management.
 - **[Community & Rewards](./product/community-and-rewards.md)** — the community
-  feed, profile levels, coins, and gift-card vouchers.
+  feed, trade reviews, coins, and gift-card vouchers.
 
 ## Engineering
 

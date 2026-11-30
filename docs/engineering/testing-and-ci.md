@@ -81,7 +81,7 @@ Jest는 이름이 붙은 여러 프로젝트로 구성되어 있고 선택적으
 | --- | --- |
 | `unit` | Node 환경의 `src/**/*.test.ts` |
 | `rn` | `jest-expo` 위의 `src/**/*.test.tsx`, `app/**/*.test.tsx` |
-| `edge` | Deno 엣지 함수 테스트 |
+| `edge` | Node 환경의 엣지 함수 테스트 (`supabase/functions/**/*.test.ts`) |
 | `integration` | 실제 Supabase 프로젝트에 접속하는 선택적 테스트 |
 
 ```bash
@@ -106,13 +106,13 @@ flowchart LR
         l4["lint-staged<br/>ESLint + Prettier"]
     end
 
-    subgraph ci["ci.yml — 병렬"]
+    subgraph ci["CI"]
         direction TB
-        c1["quality<br/>타입 → lint → 순환 → Jest + 커버리지"]
-        c2["bundle-size<br/>예산 초과 시 실패"]
+        c1["quality<br/>타입 → lint → 순환 → 워크플로 테스트"]
+        c2["full-ci.yml — 매일<br/>Jest + 커버리지 · bundle-size · Snyk"]
     end
 
-    sec["security.yml"]
+    sec["security.yml<br/>gitleaks"]
     smoke["수동 스모크<br/>릴리스마다"]
     ship["배포"]
 
@@ -134,24 +134,31 @@ flowchart LR
 자동화된 E2E 계층이 없기 때문에, **수동 스모크가 배포 전 마지막 통합 검증 단계**입니다.
 
 
-워크플로는 세 개입니다. 머지를 막을 수 있는 것은 모두 풀 리퀘스트에서 돌고, 느리거나
-상태를 갖는 것은 일정에 따라 돕니다.
+풀 리퀘스트에서는 빠른 검사만 돕니다. 커버리지를 포함한 Jest, 번들 크기 검사, Snyk
+검사는 하루 한 번 Full CI에서 돕니다.
 
-| 워크플로 | 트리거 | 머지를 막나? |
+| 워크플로 | 트리거 | 하는 일 |
 | --- | --- | --- |
-| `ci.yml` | 모든 PR과 `main` 푸시 | 예 |
-| `security.yml` | 모든 PR과 `main` 푸시, 그리고 주간 | 예 |
-| `deps.yml` | 주간, 수동 | 아니요 — 보고만 |
+| `ci.yml` | 모든 PR, `main`·`develop` 푸시, `full-ci.yml`에서 호출 | `quality`, 그리고 PR에서는 `format`. `tests`, `coverage`, `bundle-size`는 `full: true`로 호출될 때만 |
+| `full-ci.yml` | 매일(`17 16 * * *` UTC), 수동 | `full: true`로 `ci.yml`, 그리고 `security.yml` |
+| `security.yml` | `main` 대상 PR, `main` 푸시, Full CI에서 호출 | `secrets`(gitleaks)는 매번. Snyk `dependencies`·`sast`는 예약·수동 실행, 즉 Full CI에서만 |
+| `deps.yml` | 주간, 수동 | Expo SDK 버전 차이 보고 — 막지 않음 |
+| `performance.yml` | 수동 | Reassure 렌더 성능 |
+| `search-operations.yml` | 5분마다·매일, 수동 | 프로덕션 검색 상태 확인 |
 
 ### `ci.yml`
 
-작업들이 병렬로 돕니다.
+**`quality`** — 타입 검사 → 컴포넌트 일관성 래칫 → 금지 패턴 검사 → ESLint/SonarJS →
+`madge --circular` → 워크플로 도구 테스트(`npm run test:workflow`). Jest는 돌리지
+**않습니다**.
 
-**`quality`** — 타입 검사 → 금지 패턴 검사 → ESLint/SonarJS → `madge --circular` →
-커버리지 게이트가 붙은 Jest. 커버리지 임계값이 `package.json`에 있어서,
-`npm run test:coverage`가 로컬에서 CI와 정확히 같은 기준을 강제합니다.
+**`format`**(PR에서만) — 바뀐 파일에 Prettier 검사.
 
-**`bundle-size`** — 두 플랫폼의 프로덕션 JS 번들을 뽑아, 어느 쪽이든
+**`tests`**(Full CI에서만) — 커버리지를 포함한 Jest를 4개 샤드로 나눠 돌립니다.
+**`coverage`**가 샤드를 합쳐 임계값을 강제합니다. 임계값이 `package.json`에 있어서
+`npm run test:coverage`가 로컬에서도 같은 하한을 강제합니다.
+
+**`bundle-size`**(Full CI에서만) — 두 플랫폼의 프로덕션 JS 번들을 뽑아, 어느 쪽이든
 `.bundle-budget.json`의 예산을 넘으면 실패시킵니다. 번들은 모든 사용자가 첫 실행에
 내려받고 OTA 업데이트마다 다시 내려받는 것이며, 첫 화면이 그려지기 전에 JS 스레드에서
 파싱됩니다. 예산을 올리는 것은 조용한 방치가 아니라 전용 명령으로 하는 의도적 행위입니다.
@@ -180,36 +187,22 @@ flowchart LR
 
 ## 커밋 전 게이트
 
-이 프로젝트는 1인 개발이며 `main`에 직접 커밋합니다. 그래서 커밋 전 훅이 보통 PR
-리뷰와 CI가 제공했을 안전망 역할을 합니다.
+이 프로젝트는 1인 개발입니다. 평소 작업은 `develop`에 커밋하고(`main`에는 스토어에
+출시된 코드만 둡니다), 커밋 전 훅이 첫 번째 안전망입니다.
 
 - 타입 검사
 - 금지 패턴 검사
 - 의존성 순환 검사 (`madge --circular`)
 - `lint-staged` — 스테이징된 파일에 ESLint `--fix`와 Prettier
 
-`--no-verify`로 건너뛰는 것은 이 작업 방식에 남은 유일한 안전망을 없애는 일입니다.
+`--no-verify`로 건너뛰면 커밋 전에 도는 유일한 검사를 없애는 셈입니다.
 
 ## 시나리오 맵
 
-각 기능의 구현 문서에는 시나리오 → 테스트 대응표가 들어 있습니다. 전용 검사 도구가 그
-표의 모든 행을 Jest가 실제로 실행하는 것과 대조하며, Jest가 보고하는 상위 구조를
-판단 근거로 씁니다.
+:::note[삭제됨]
 
-```bash
-npm run check:scenario-map -- <feature>
-```
+시나리오 맵 검사(`npm run check:scenario-map`, `scripts/check-scenario-map.py`)는
+2026-09-18에 그것이 속한 단계형 워크플로와 함께 삭제되었습니다
+([개발 워크플로](./workflow.md) 참고). 지금 앱 저장소에는 없습니다.
 
-**판단 근거가 grep이 아니라 Jest인 이유.** 이 검사의 이전 세 버전은 각각 잘못된 행을
-통과시켰습니다. 파일 어디에서든 describe 문자열을 찾는 방식(컴포넌트 이름에도 걸림),
-실제 `describe()` 호출로 찾는 방식(describe는 진짜지만 그 테스트의 부모가 아닐 때 통과),
-템플릿 자리표시자가 들어간 행을 건너뛰는 방식(파일·describe·테스트가 모두 지어낸 행을
-통과)이 그것입니다. 한 버전은 형식이 깨진 행을 조용히 *누락*시켰는데, 그것이야말로 이
-표가 잡아내려는 결함입니다. 진짜지만 잘못된 부모와 올바른 부모를 구분할 수 있는 것은
-Jest가 보고하는 상위 구조뿐입니다.
-
-현재 버전은 선언된 행 수와 파싱된 행 수를 대조하고, `it.each` 템플릿을 실제 확장 결과와
-맞춰 보며, 건너뛰거나 todo이거나 실패하는 테스트에 묶인 행을 거부합니다.
-
-전체 Jest 실행이므로 커밋 전 훅에는 연결되어 있지 않습니다. 표에 행을 추가하거나
-이름을 바꿀 때, 또는 테스트가 `describe` 블록 사이를 옮겨 갈 때 직접 실행하세요.
+:::

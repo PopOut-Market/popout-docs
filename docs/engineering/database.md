@@ -29,8 +29,9 @@ Postgres에 PostGIS를 얹어 씁니다. 보안 경계는 RLS이며, 클라이�
 
 ## 도메인 지도
 
-테이블 70여 개가 일곱 도메인으로 나뉩니다. **`profiles`가 한가운데 있고, 나머지 거의 전부가
-거기서 뻗어 나갑니다.**
+테이블은 일곱 도메인으로 나뉩니다. **`profiles`가 한가운데 있고, 나머지 거의 전부가
+거기서 뻗어 나갑니다.** (나중에 생긴 주거 테이블 `housing_*`은 이 페이지에서 다루지
+않습니다.)
 
 ```mermaid
 %%{init: {"layout": "elk"}}%%
@@ -41,7 +42,7 @@ flowchart TB
     sell["판매<br/>posts · post_i18n · post_photos<br/>post_interests · post_reservations<br/>transactions · trade_reviews"]
     chat["채팅<br/>conversations · messages"]
     comm["커뮤니티<br/>community_posts · _replies<br/>_likes · _polls"]
-    rew["리워드<br/>reward_coin_ledger · reward_vouchers<br/>member_level_state"]
+    rew["리워드<br/>reward_coin_ledger · reward_vouchers<br/>reward_listing_claims"]
 
     ops["운영<br/>notifications · *_reports<br/>*_restrictions · *_appeals"]
     queue["큐<br/>post_translation_queue<br/>meili_sync_queue"]
@@ -104,11 +105,13 @@ erDiagram
 
 읽는 법 몇 가지:
 
-- **`posts` → `post_i18n`은 1:다수이고 최소 1입니다.** 등록 시점에 8개 로케일이 전부
-  채워지므로, 번역이 하나도 없는 게시글은 정상 상태가 아닙니다.
+- **`posts` → `post_i18n`은 1:다수입니다.** 등록하면 게시글이
+  `post_translation_queue`에 들어가고, 나머지 로케일은 그 뒤에 `translate-post`가 채웁니다.
 - **`conversations`는 `posts`에 매달립니다.** 채팅방이 판매자·구매자·게시글 셋에 묶인다는
   제품 규칙이 스키마에 그대로 있습니다.
-- **`transactions`는 `posts`에 0 또는 1개**입니다. 팔리지 않은 게시글에는 없습니다.
+- **`transactions`는 추가만 하는 판매 원장**입니다. 판매 완료 처리 한 번에 한 행이 생기고,
+  팔리지 않은 게시글에는 없습니다. 유일 제약은 `conversation_id`뿐이라 게시글당 한 행으로
+  제한되지는 않습니다.
 - **후기는 `posts`가 아니라 `transactions`에 매답니다.** 게시글이 삭제돼도 후기가 남아야
   하기 때문입니다.
 
@@ -156,7 +159,7 @@ erDiagram
 | `community_posts`, `community_post_i18n` | 커뮤니티 글과 번역 |
 | `community_post_replies`, `community_reply_i18n` | 댓글과 번역 |
 | `community_post_likes`, `community_reply_likes` | 좋아요 |
-| `community_polls*` (`_options`, `_option_i18n`, `_votes`, `_vote_attempts`) | 투표 |
+| `community_poll_*` (`_options`, `_option_i18n`, `_votes`, `_vote_attempts`) | 투표 |
 | `community_post_photo_labels` 계열 | 사진 라벨과 그 번역 |
 | `community_post_view_counts` | 조회수 |
 | `community_post_restrictions`, `community_restriction_appeals` | 제한과 이의 신청 |
@@ -171,7 +174,6 @@ erDiagram
 | `reward_invite_codes`, `reward_invitations` | 초대 코드와 성사된 초대 |
 | `reward_phone_ledger` | 번호 단위의 1회 자격 관리 |
 | `reward_voucher_products`, `reward_vouchers`, `reward_redemptions` | 상품권 목록·보유분·교환 |
-| `member_level_points`, `member_level_state` | 프로필 레벨 포인트와 현재 레벨 |
 
 ### 기준 데이터와 운영
 
@@ -205,25 +207,29 @@ erDiagram
 | `post_translation_queue` | `translate-post` |
 | `community_translation_queue` | `translate-community` |
 | `meili_sync_queue` | `meili-sync` |
+| `community_meili_sync_queue` | `community-meili-sync` |
 | `category_classify_state` | `classify-post-category` |
 
 ## 위치 처리
 
-PostGIS를 씁니다. 좌표는 `geography(Point)`, 동네 경계는 `geography(Polygon)`입니다.
+PostGIS를 씁니다. 동네는 `boundary geometry(MultiPolygon, 4326)`와
+`center geometry(Point, 4326)`를 갖고, 게시글의 만남 장소는
+`posts.meetup_location geography(Point, 4326)`입니다.
 
 **동네 판정.** 사용자의 좌표가 어느 동네 경계 안에 들어가는지로 정합니다.
 
 ```sql
 select id, name
 from suburbs
-where st_contains(boundary_geom, st_setsrid(st_makepoint(:lon, :lat), 4326));
+where st_contains(boundary, st_setsrid(st_makepoint(:lon, :lat), 4326));
 ```
 
 **공간 인덱스가 없으면 느려집니다.** 경계와 게시글 위치 모두 GIST 인덱스가 필요합니다.
 없으면 반경 필터가 전체 테이블을 훑습니다.
 
 ```sql
-create index idx_posts_location on posts using gist (location);
+create index ... on public.suburbs using gist (boundary);
+create index ... on public.posts using gist (meetup_location);
 ```
 
 ## 규칙
@@ -233,8 +239,8 @@ create index idx_posts_location on posts using gist (location);
 걸친 변경이 한 트랜잭션으로 묶여야 하기 때문입니다. 예를 들어 게시글 등록은 행 삽입과
 번역·색인 큐 적재가 함께 일어나야 하고, 중간에 끊기면 안 됩니다.
 
-**소프트 삭제를 씁니다.** 후기와 거래 이력이 남아야 하므로 행을 지우지 않고
-`deleted_at`을 채웁니다.
+**삭제 방식은 테이블마다 다릅니다.** 계정은 소프트 삭제(`profiles.deleted_at`)이고,
+게시글은 행을 지우지 않고 `status = 'deleted'`로 바꾸며, 커뮤니티 글은 실제로 삭제합니다.
 
 **마이그레이션은 전진 전용입니다.** 되돌리는 마이그레이션이 없고, 적용된 것은 수정하지
 않습니다. [환경과 릴리스](./environments-and-releases.md#마이그레이션)를 보세요.
