@@ -12,7 +12,7 @@ that loop or a shortcut into it.
 
 ## Browsing
 
-Home opens to a two-column grid of listing cards for the currently selected
+Discover opens to a two-column grid of listing cards for the currently selected
 suburb, ranked by a score rather than by time alone — proximity to the selected
 suburb and freshness both push a post upward. Changing suburb re-ranks the same
 broad set of posts rather than swapping it out.
@@ -26,14 +26,14 @@ and a cold start of the app always resets it to **All**:
 | Giveaway | Free items only |
 | Under $20 | Items priced below $20 |
 
-Two more controls share that row but are **not** filters, and never take a lit
-state — both open a separate page and leave the feed underneath untouched.
-**Garage sales** sits second, and **Category** closes the row.
+**Category** closes the row. It is **not** a filter and never takes a lit
+state — it opens a separate page and leaves the feed underneath untouched.
 
 :::note
 
-The Garage sales entry was removed from this row on 2026-09-22, and the feature
-has since been retired (see [Garage sales](#garage-sales)).
+Corrected 2026-12-01: this paragraph used to say a **Garage sales** control sat
+second in the row. That entry was removed from the row on 2026-09-22, and the
+feature has since been retired (see [Garage sales](#garage-sales)).
 
 :::
 

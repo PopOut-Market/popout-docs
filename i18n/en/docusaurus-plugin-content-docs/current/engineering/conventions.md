@@ -176,7 +176,7 @@ All three root primitives live in `src/ui/Screen`.
 | **2 — Tabbed** | Custom header **and** tab bar | `<TabbedScreen>` | Header owns top, tab bar owns bottom |
 | **3 — Stack detail** | Custom header, no tab bar | `<StackScreen>` | Header owns top, the screen owns bottom |
 
-Examples: Welcome, Auth, and Onboarding are Type 1. Home, Community, Chat, and Me
+Examples: Welcome, Auth, and Onboarding are Type 1. Discover, Community, Chat, and Me
 are Type 2. Listing detail, Settings, and User profile are Type 3.
 
 **Never** call `useSafeAreaInsets()` for an edge a primitive or the shell already

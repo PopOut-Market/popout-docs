@@ -45,7 +45,7 @@ flowchart TB
     rew["리워드<br/>reward_coin_ledger · reward_vouchers<br/>reward_listing_claims"]
 
     ops["운영<br/>notifications · *_reports<br/>*_restrictions · *_appeals"]
-    queue["큐<br/>post_translation_queue<br/>meili_sync_queue"]
+    queue["큐<br/>post_translation_queue<br/>meili_sync_queue<br/>community_*_queue"]
 
     ref --> acc
     ref --> sell
@@ -96,7 +96,8 @@ erDiagram
     posts ||--o{ conversations : "기준 게시글"
     conversations ||--o{ messages : "메시지"
 
-    posts ||--o| transactions : "판매됨"
+    %% 2026-12-01 정정: 예전에는 ||--o| (0 또는 1)였음. 게시글당 여러 행이 가능함
+    posts ||--o{ transactions : "판매됨"
     transactions ||--o{ trade_reviews : "후기"
 
     suburbs ||--o{ posts : "속한 동네"
@@ -132,7 +133,7 @@ erDiagram
 | 테이블 | 역할 |
 | --- | --- |
 | `posts` | 게시글 원본. 상태, 가격, 위치, 카테고리 |
-| `post_i18n` | 게시글의 로케일별 제목·설명. 등록 시점에 8개 언어로 채워짐 |
+| `post_i18n` | 게시글의 로케일별 제목·설명. 등록 시점이 아니라 등록 뒤 `translate-post`가 `post_translation_queue`를 비우며 채움 (2026-12-01 정정) |
 | `post_photos` | 게시글 사진과 순서 |
 | `post_interests` | 관심 표시(찜) |
 | `post_reservations` | 특정 구매자를 위한 예약 |

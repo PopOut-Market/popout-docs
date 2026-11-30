@@ -46,7 +46,7 @@ flowchart TB
     rew["Rewards<br/>reward_coin_ledger · reward_vouchers<br/>reward_listing_claims"]
 
     ops["Operations<br/>notifications · *_reports<br/>*_restrictions · *_appeals"]
-    queue["Queues<br/>post_translation_queue<br/>meili_sync_queue"]
+    queue["Queues<br/>post_translation_queue<br/>meili_sync_queue<br/>community_*_queue"]
 
     ref --> acc
     ref --> sell
@@ -98,7 +98,8 @@ erDiagram
     posts ||--o{ conversations : "anchors"
     conversations ||--o{ messages : "messages"
 
-    posts ||--o| transactions : "sold as"
+    %% corrected 2026-12-01: was ||--o| (zero-or-one); nothing limits a listing to one row
+    posts ||--o{ transactions : "sold as"
     transactions ||--o{ trade_reviews : "reviews"
 
     suburbs ||--o{ posts : "located in"
@@ -134,7 +135,7 @@ A few things to read off it:
 | Table | Role |
 | --- | --- |
 | `posts` | The listing itself — status, price, location, category |
-| `post_i18n` | Per-locale title and description, filled at publish time for all 8 languages |
+| `post_i18n` | Per-locale title and description, filled after publish by `translate-post` as it drains `post_translation_queue`, not at publish time (corrected 2026-12-01) |
 | `post_photos` | Listing photos and their order |
 | `post_interests` | Saved / interested markers |
 | `post_reservations` | A hold placed for a specific buyer |

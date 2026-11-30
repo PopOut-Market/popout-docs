@@ -99,7 +99,9 @@ npm run test:perf           # Reassure render-performance measurement
 
 ## Continuous integration
 
-If a stage above fails, nothing below it runs.
+If a stage above fails, nothing below it runs. The exception is `full-ci.yml`:
+it does not run per PR but once a day on a schedule, so it never blocks a pull
+request (clarified 2026-12-01).
 
 ```mermaid
 %%{init: {"layout": "elk"}}%%
