@@ -31,7 +31,7 @@ flowchart TB
         meili[("Meilisearch")]
         vertex["Vertex AI<br/>Gemini"]
         sms["SMS<br/>provider"]
-        push["Expo<br/>Push"]
+        push["APNs · FCM<br/>Expo Push"]
     end
 
     app -->|"anon key + JWT"| auth
@@ -90,7 +90,7 @@ flowchart LR
         direction TB
         d1["translate-post"]
         d2["translate-community"]
-        d3["meili-sync"]
+        d3["meili-sync<br/>community-meili-sync"]
         d4["classify-post-category<br/>classify-community-post"]
         d5["community-photo-sweeper"]
     end
@@ -281,7 +281,9 @@ flowchart LR
 
 Every listing carries a title and description field **per locale** in one index
 document. A Japanese query hits `title_ja` on a listing written in English,
-because that field was populated at publish time.
+because `translate-post` filled that field after publish, when it drained the
+queue. Translation is asynchronous, not done at publish time (corrected
+2026-12-01).
 
 Retrieval is **hybrid** — lexical and semantic blended. An exact query like
 "iPhone 13" still wins on the lexical side, while a loose one like "kicks" rides

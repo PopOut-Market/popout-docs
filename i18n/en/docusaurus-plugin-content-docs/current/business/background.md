@@ -47,7 +47,7 @@ Each problem maps to a concrete product decision.
 | No trust signals | A public count of satisfied trade partners | [Community & Rewards](../product/community-and-rewards.md#reviews-after-a-trade) |
 | Conversation fatigue | Chat rooms scoped per listing and per pair; system rows written by the app | [Marketplace](../product/marketplace.md#chat) |
 | Discovery | A neighbourhood feed scored by proximity and freshness; city-wide search | [Marketplace](../product/marketplace.md#browsing) |
-| Language fragmentation | Translated into 8 languages at publish time; search crosses languages | [Architecture](../engineering/architecture.md#why-cross-language-search-works) |
+| Language fragmentation | Translated into 8 languages from a queue after publish (corrected 2026-12-01: not at publish time); search crosses languages | [Architecture](../engineering/architecture.md#why-cross-language-search-works) |
 | Listing fatigue | AI fills title, description, and category from the photos | [Marketplace](../product/marketplace.md#selling) |
 | In-person safety | Meetup spots chosen from a list of well-known public places | [Marketplace](../product/marketplace.md#meetup-spots) |
 

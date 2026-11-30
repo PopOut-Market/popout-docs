@@ -58,7 +58,7 @@ silently.
 
 ## Suburb selection
 
-The suburb shown on Home is resolved in this order:
+The suburb shown on Discover is resolved in this order:
 
 1. A signed-in member's **verified suburb**, if it is still in the active suburb roster.
 2. Otherwise, the **last suburb browsed** on this device.

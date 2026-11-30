@@ -1,7 +1,7 @@
 ---
 sidebar_position: 14
 title: Development Workflow
-description: Nine stages, three lanes, the cross-model audit, and the two-file spec model.
+description: Out of date (replaced on 2026-09-18). Nine stages, three lanes, the cross-model audit, and the two-file spec model.
 ---
 
 # Development Workflow

@@ -58,8 +58,9 @@ How the app is built, deployed, and kept working.
 - **[State Coordination](./engineering/state-coordination.md)** — cache, listener,
   and lifecycle rules that fail nothing when broken, then show a wrong value days
   later.
-- **[Development Workflow](./engineering/workflow.md)** — nine stages, three lanes,
-  the cross-model audit, and the two-file spec model.
+- **[Development Workflow](./engineering/workflow.md)** — out of date. The nine
+  stages, three lanes, cross-model audit and two-file spec model, replaced on
+  2026-09-18 and kept as history (corrected 2026-12-01).
 
 ## Business
 

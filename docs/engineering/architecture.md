@@ -31,7 +31,7 @@ flowchart TB
         meili[("Meilisearch")]
         vertex["Vertex AI<br/>Gemini"]
         sms["SMS<br/>제공사"]
-        push["Expo<br/>Push"]
+        push["APNs · FCM<br/>Expo Push"]
     end
 
     app -->|"anon key + JWT"| auth
@@ -90,7 +90,7 @@ flowchart LR
         direction TB
         d1["translate-post"]
         d2["translate-community"]
-        d3["meili-sync"]
+        d3["meili-sync<br/>community-meili-sync"]
         d4["classify-post-category<br/>classify-community-post"]
         d5["community-photo-sweeper"]
     end
@@ -273,8 +273,9 @@ flowchart LR
 ```
 
 모든 게시글은 하나의 인덱스 문서 안에 **로케일별** 제목과 설명 필드를 갖습니다. 영어로
-쓰인 게시글이 일본어 검색어에 걸리는 것은, 등록 시점에 `title_ja` 필드가 채워졌기
-때문입니다.
+쓰인 게시글이 일본어 검색어에 걸리는 것은, 등록 뒤 `translate-post`가 큐를 비우며
+`title_ja` 필드를 채워 두었기 때문입니다. 번역은 등록 시점이 아니라 그 뒤에 비동기로
+이루어집니다(2026-12-01 정정).
 
 검색은 **하이브리드**입니다. 어휘 기반과 의미 기반이 섞여 있습니다. "iPhone 13" 같은
 정확한 검색어는 여전히 어휘 쪽에서 이기고, "운동화" 같은 느슨한 검색어는 의미 쪽을 타고
